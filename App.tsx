@@ -1,45 +1,78 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { useLayoutEffect } from 'react';
+import { Button, ScrollView, Text, TouchableOpacity } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+const MainScreen = ({ navigation }) => (
+  <Button
+    title="Navigate to Form screen"
+    onPress={() => navigation.navigate('Form')}
+  />
+);
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+const ScrollInnerScreen = () => (
+  <ScrollView>
+    {Array.from({ length: 50 }, (_, i) => (
+      <Text key={i}>{i}</Text>
+    ))}
+  </ScrollView>
+);
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
+const nestedStack = createNativeStackNavigator();
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+const ScrollScreen = () => (
+  <nestedStack.Navigator>
+    <nestedStack.Screen name="ScrollContent" component={ScrollInnerScreen} />
+  </nestedStack.Navigator>
+);
 
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
+const bottomTabs = createBottomTabNavigator();
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
+const BottomTabsScreen = () => (
+  <bottomTabs.Navigator initialRouteName="TabA">
+    <bottomTabs.Screen name="TabA" component={MainScreen} />
+    <bottomTabs.Screen name="TabB" component={ScrollScreen} />
+  </bottomTabs.Navigator>
+);
+
+const DetailOverviewScreen = ({ navigation }) => {
+  // Does not reproduce if I remove this
+  useLayoutEffect(() => {
+    navigation.setOptions({ headerLeft: () => <TouchableOpacity /> });
+  }, [navigation]);
+
+  return <Button title="Go back" onPress={() => navigation.goBack()} />;
+};
+
+const detailStack = createNativeStackNavigator();
+
+const DetailScreen = () => (
+  <detailStack.Navigator>
+    <detailStack.Screen
+      name="DetailOverview"
+      component={DetailOverviewScreen}
+    />
+  </detailStack.Navigator>
+);
+
+const FormScreen = ({ navigation }) => (
+  <Button
+    title="Navigate to Detail screen"
+    onPress={() => navigation.replace('Detail')}
+  />
+);
+
+const rootStack = createNativeStackNavigator();
+
+const App = () => (
+  <NavigationContainer>
+    <rootStack.Navigator>
+      <rootStack.Screen name="Main" component={BottomTabsScreen} />
+      <rootStack.Screen name="Detail" component={DetailScreen} />
+      <rootStack.Screen name="Form" component={FormScreen} />
+    </rootStack.Navigator>
+  </NavigationContainer>
+);
 
 export default App;
